@@ -1,13 +1,10 @@
 package mx.uacj.demo.ui.pantallas
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,13 +13,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import mx.uacj.demo.modelos.Jugador
 import mx.uacj.demo.ui.moleculas.FormularioTextoConBoton
 import mx.uacj.demo.ui.moleculas.RenglonUsuario
 import kotlin.random.Random
+
+enum class Estados_juego{
+    esta_jugando,
+    ha_ganado
+}
 
 @Composable
 fun PantallaJuego(modificador: Modifier = Modifier){
@@ -33,7 +34,9 @@ fun PantallaJuego(modificador: Modifier = Modifier){
     ))
 
     }
-    var texto_introducido_por_el_usuario by remember { mutableStateOf("") }
+    var numero_intento_del_usuario by remember { mutableStateOf("") }
+    var nombre_del_usuario by remember { mutableStateOf("") }
+
     var numero_de_intentos by remember { mutableStateOf(0) }
 
     var leyenda_advertencia by remember { mutableStateOf("") }
@@ -57,15 +60,15 @@ fun PantallaJuego(modificador: Modifier = Modifier){
         )
         FormularioTextoConBoton(
             etiqueta = "Realizar intento",
-            texto = texto_introducido_por_el_usuario,
+            texto = numero_intento_del_usuario,
             al_cambiar_el_texto = { texto ->
-                texto_introducido_por_el_usuario = texto
+                numero_intento_del_usuario = texto
 
             },
             al_pulsar_boton = {
 
                 numero_de_intentos += 1
-                val numero_convertido_intento: Int? = texto_introducido_por_el_usuario.toString().toIntOrNull()
+                val numero_convertido_intento: Int? = numero_intento_del_usuario.toString().toIntOrNull()
 
                 if(numero_convertido_intento != null){
                     numero_de_intentos += 1
@@ -89,8 +92,12 @@ fun PantallaJuego(modificador: Modifier = Modifier){
 
         FormularioTextoConBoton(
             etiqueta = "subir puntuacion",
-            texto = "Nombre de usuario",
-            al_cambiar_el_texto = { },
+            texto = nombre_del_usuario,
+            al_cambiar_el_texto = { texto ->
+                if(!(texto.length > 5)){
+                    nombre_del_usuario = texto
+                }
+            },
             al_pulsar_boton = { }
         )
 

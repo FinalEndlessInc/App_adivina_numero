@@ -3,8 +3,11 @@ package mx.uacj.demo.ui.pantallas
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,11 +19,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import mx.uacj.demo.modelos.Jugador
 import mx.uacj.demo.ui.moleculas.FormularioTextoConBoton
+import mx.uacj.demo.ui.moleculas.RenglonUsuario
 import kotlin.random.Random
 
 @Composable
 fun PantallaJuego(modificador: Modifier = Modifier){
+    var jugadores by remember { mutableStateOf(mutableListOf<Jugador>(
+                    Jugador("Matias", 15),
+                    Jugador("Lucas", 95),
+                    Jugador("Brallan", 99)
+    ))
+
+    }
     var texto_introducido_por_el_usuario by remember { mutableStateOf("") }
     var numero_de_intentos by remember { mutableStateOf(0) }
 
@@ -74,6 +86,46 @@ fun PantallaJuego(modificador: Modifier = Modifier){
         )
 
         Text(leyenda_advertencia)
+
+        FormularioTextoConBoton(
+            etiqueta = "subir puntuacion",
+            texto = "Nombre de usuario",
+            al_cambiar_el_texto = { },
+            al_pulsar_boton = { }
+        )
+
+        Column(modifier = Modifier.fillMaxSize()){
+            RenglonUsuario(
+                columna_1 = "Nombre de usuario",
+                columna_2 = "Puntuacion"
+            )
+            for(jugador in jugadores){
+                val color_renglon = when(jugador.puntuacion){
+                    in 0..15 ->{
+                        Color.Green
+                    }
+
+                    in 16..30 ->{
+                        Color.Yellow
+                    }
+
+                    in 31..50 ->{
+                        Color.Red
+                    }
+
+                    else ->{
+                        Color.Black
+                        continue
+                    }
+                }
+                RenglonUsuario(
+                    columna_1 = jugador.nombre,
+                    columna_2 = "${jugador.puntuacion}",
+                    fondo = color_renglon
+                )
+
+            }
+        }
     }
 }
 

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import mx.uacj.demo.controlador.ControladorSesionJuego
+import mx.uacj.demo.controlador.viewModelJuegoAdivinaNumero
 import mx.uacj.demo.modelos.Jugador
 import mx.uacj.demo.ui.moleculas.FormularioTextoConBoton
 import mx.uacj.demo.ui.moleculas.RenglonUsuario
@@ -27,17 +29,10 @@ enum class Estados_juego{
 
 @Composable
 fun PantallaJuego(modificador: Modifier = Modifier){
-    var jugadores by remember { mutableStateOf(mutableListOf<Jugador>(
-                    Jugador("Matias", 15),
-                    Jugador("Lucas", 95),
-                    Jugador("Brallan", 99)
-    ))
-
-    }
-    var numero_intento_del_usuario by remember { mutableStateOf("") }
+    var fuente_jugadores = viewModelJuegoAdivinaNumero()
+    var juego = ControladorSesionJuego()
+    var intento_del_usuario by remember { mutableStateOf("") }
     var nombre_del_usuario by remember { mutableStateOf("") }
-
-    var numero_de_intentos by remember { mutableStateOf(0) }
 
     var leyenda_advertencia by remember { mutableStateOf("") }
 
@@ -55,33 +50,20 @@ fun PantallaJuego(modificador: Modifier = Modifier){
         )
 
         Text(
-            text = "Has tenido 0 intentos",
+            text = "Has tenido ${juego.numero_de_intentos.value} intentos",
             modifier = modificador.background(Color.Yellow)
         )
         FormularioTextoConBoton(
             etiqueta = "Realizar intento",
-            texto = numero_intento_del_usuario,
+            texto = intento_del_usuario,
             al_cambiar_el_texto = { texto ->
-                numero_intento_del_usuario = texto
+                intento_del_usuario = texto
 
             },
-            al_pulsar_boton = {
+            al_pulsar_boton = { ->
+                leyenda_advertencia = juego.realizar_intento(intento_del_usuario)
 
-                numero_de_intentos += 1
-                val numero_convertido_intento: Int? = numero_intento_del_usuario.toString().toIntOrNull()
 
-                if(numero_convertido_intento != null){
-                    numero_de_intentos += 1
-                    if(numero_convertido_intento == numero_aleatorio){
-                        leyenda_advertencia =  "El jugador ha ganado"
-                    }else if(numero_convertido_intento!! > numero_aleatorio){
-                        leyenda_advertencia =  "El numero es mayor al pensado"
-                    }else{
-                        leyenda_advertencia = "El numero es menor al pensado"
-                    }
-                }else{
-                    leyenda_advertencia =  "Numero no valido"
-                }
             },
             modificador =  Modifier
                 .padding(15.dp)
@@ -98,7 +80,10 @@ fun PantallaJuego(modificador: Modifier = Modifier){
                     nombre_del_usuario = texto
                 }
             },
-            al_pulsar_boton = { }
+            al_pulsar_boton = {
+                fuente_jugadores.agregar_jugador_a_lista(nombre_del_usuario, juego.numero_de_intentos.value)
+                juego.reiniciar_juego()
+            }
         )
 
         Column(modifier = Modifier.fillMaxSize()){
@@ -106,7 +91,7 @@ fun PantallaJuego(modificador: Modifier = Modifier){
                 columna_1 = "Nombre de usuario",
                 columna_2 = "Puntuacion"
             )
-            for(jugador in jugadores){
+            for(jugador in fuente_jugadores.lista_jugadores.value){
                 val color_renglon = when(jugador.puntuacion){
                     in 0..15 ->{
                         Color.Green
